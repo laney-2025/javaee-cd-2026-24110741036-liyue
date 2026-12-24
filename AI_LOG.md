@@ -1,0 +1,17 @@
+# AI 协作记录（AI_LOG）
+
+- 姓名：李悦　学号：24110741036
+- 工具：通义灵码（TONGYI Lingma）IDE 插件 v2.4.1；辅助 DeepSeek-V3 网页版
+- 技术基线：JavaEE8 / `javax.*` + Tomcat9.0.116 + JDK8 + Maven3.9.14 + MySQL8.0.46
+- 纪律：实验一至三未使用 AI；实验四起使用，坚持「AI 生成 → 人工审查 → 运行验证 → 记录冲突」，所有 AI 输出经审查与运行验证后才写入报告结论。
+
+| 时间（阶段） | 工具 | 目的 | 提示要点 | 产出摘要 | 采纳 / 修改情况 |
+| --- | --- | --- | --- | --- | --- |
+| 实验四 | 通义灵码 v2.4.1 | 生成 Servlet/DAO 片段 | 使用 `javax.servlet.*`，兼容 Tomcat9.0.116，JavaEE8 分层 | 生成 `GoodsServlet` 与 `GoodsDao` 初稿 | 修改后采纳：AI 在 `doPost` 中直接 `new GoodsDao().insert(g)` 跳过 Service，改为 `service.addGoods(g)`，保证业务校验不被绕过 |
+| 实验四 | 通义灵码 v2.4.1 | 版本兼容性核对 | 询问 Servlet API 与 Tomcat 版本匹配 | 建议升级 `jakarta.servlet-api 5.0` 配 Tomcat10+ | 拒绝：违反 JavaEE8 基线， Tomcat9.0.116 无 `jakarta.*` 类，会导致 ClassNotFoundException；坚持 `javax.servlet-api 4.0.1` |
+| 实验五 | DeepSeek-V3 | 生成 Dockerfile 草稿与部署命令 | 基于 Tomcat9 镜像部署 WAR，MySQL8 容器 | `Dockerfile` 与 `docker-compose.yml` 初稿 | 修改后采纳：基于 `tomcat:9.0-jdk11`，数据库口令由 `${DB_PWD}` 环境变量注入而非硬编码；删除 AI 建议的明文口令 |
+| 实验五 | DeepSeek-V3 | 订单业务代码审查 | 正确性/安全性/可维护性三层审查 | `OrderService.placeOrder` 业务规则实现 | 审查后采纳并补充三条规则：价格大于 0、不买自己商品、已售不可重复下单，使用 PreparedStatement 防注入 |
+| 实验六 | 通义灵码 v2.4.1 | 部署搭档项目端口冲突排查 | 8080 被占用如何切换端口 | 建议修改 `server.xml` Connector port | 未使用 AI 辅助排查，自行通过 `netstat` 与 `server.xml` 定位，端口改为 8081；确认搭档 SSM 项目底层为 `javax.servlet 4.0.1`，未突破基线 |
+| 实验七 | 通义灵码 v2.4.1 | 部署加固配置建议 | 口令外置、一键验证脚本 | 删除 Dockerfile 明文 `ENV DB_PASSWORD`，改用 `environment: DB_PWD: ${DB_PWD}`；`scripts/verify-deploy.sh` | 采纳并验证：`docker compose config` 显示口令来自 `${DB_PWD}`，yml 无字面值；`verify-deploy.sh` 输出应用/数据库均 UP、login.jsp 200 |
+| 实验七 | DeepSeek-V3 | 部署决策说明润色 | 300—500 字，说明 Docker 选型与坚持 JavaEE8+Tomcat9 理由 | 决策说明草稿 | 修改后采纳：核对技术细节，确保版本口径（本地 JDK8 编译、容器 Java11 向下兼容）准确 |
+| 实验八 | 通义灵码 v2.4.1 | AI 使用总结与课程总结 | 总结 500—800 字、反思 300—500 字 | 方法论总结草稿 | 修改后采纳：补充「AI 在版本上给过两次错」与给下一届的警告，突出工程纪律 |
