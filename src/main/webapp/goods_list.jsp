@@ -4,83 +4,106 @@
 <html>
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>商品列表 - 校园二手交易平台</title>
-    <style>
-        body { font-family: "Microsoft YaHei", sans-serif; margin: 0; background: #f7fafc; color: #2d3748; }
-        header { background: #2c5282; color: #fff; padding: 14px 30px; display: flex; justify-content: space-between; align-items: center; }
-        header a { color: #fff; margin-left: 16px; text-decoration: none; }
-        .wrap { max-width: 1000px; margin: 24px auto; padding: 0 20px; }
-        table { width: 100%; border-collapse: collapse; background: #fff; }
-        th, td { border: 1px solid #e2e8f0; padding: 10px 12px; text-align: left; }
-        th { background: #edf2f7; }
-        .sold { color: #e53e3e; font-weight: bold; }
-        .sale { color: #38a169; font-weight: bold; }
-        .btn { padding: 6px 12px; background: #3182ce; color: #fff; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; }
-        .filter { margin: 16px 0; }
-        .filter a { margin-right: 12px; text-decoration: none; color: #3182ce; }
-        .err { color: #e53e3e; background: #fff5f5; padding: 10px; border-left: 3px solid #e53e3e; }
-        form.add { background: #fff; padding: 16px; margin-top: 20px; border: 1px solid #e2e8f0; }
-        form.add input, form.add select { padding: 7px; margin-right: 8px; border: 1px solid #cbd5e0; }
-    </style>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
-<header>
-    <span>校园二手交易平台管理</span>
-    <span>
-        欢迎你，${sessionScope.loginUser.username}
-        <a href="${pageContext.request.contextPath}/OrderServlet?action=my">我的订单</a>
-        <a href="${pageContext.request.contextPath}/LogoutServlet">注销</a>
-    </span>
+<header class="topbar">
+    <div class="brand">
+        <span class="logo">♻</span>
+        <span>校园二手交易平台<small>CAMPUS SECONDHAND MARKET</small></span>
+    </div>
+    <div class="nav-right">
+        <span class="user">👤 ${sessionScope.loginUser.username}</span>
+        <a href="${pageContext.request.contextPath}/OrderServlet?action=myOrders">我的订单</a>
+        <a href="${pageContext.request.contextPath}/health.jsp">健康检查</a>
+        <a class="ghost" href="${pageContext.request.contextPath}/logout">注销</a>
+    </div>
 </header>
+
 <div class="wrap">
     <c:if test="${not empty error}">
-        <p class="err">${error}</p>
+        <div class="alert alert-error">${error}</div>
     </c:if>
 
-    <div class="filter">
-        分类筛选：
-        <a href="${pageContext.request.contextPath}/GoodsServlet">全部</a>
-        <a href="${pageContext.request.contextPath}/GoodsServlet?category=教材">教材</a>
-        <a href="${pageContext.request.contextPath}/GoodsServlet?category=数码">数码</a>
-        <a href="${pageContext.request.contextPath}/GoodsServlet?category=生活用品">生活用品</a>
-    </div>
+    <section class="card">
+        <h2 class="section-title">按分类筛选</h2>
+        <div class="filters">
+            <a href="${pageContext.request.contextPath}/GoodsServlet" class="${empty param.category ? 'active' : ''}">全部</a>
+            <a href="${pageContext.request.contextPath}/GoodsServlet?category=教材" class="${param.category == '教材' ? 'active' : ''}">教材</a>
+            <a href="${pageContext.request.contextPath}/GoodsServlet?category=数码" class="${param.category == '数码' ? 'active' : ''}">数码</a>
+            <a href="${pageContext.request.contextPath}/GoodsServlet?category=生活用品" class="${param.category == '生活用品' ? 'active' : ''}">生活用品</a>
+        </div>
+    </section>
 
-    <table>
-        <tr>
-            <th>编号</th><th>商品名称</th><th>价格</th><th>分类</th>
-            <th>发布者</th><th>状态</th><th>操作</th>
-        </tr>
-        <c:forEach var="g" items="${list}" varStatus="s">
+    <section class="card">
+        <h2 class="section-title">在售商品</h2>
+        <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr><th>编号</th><th>名称</th><th>价格</th><th>分类</th><th>描述</th><th>状态</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+            <c:forEach var="g" items="${list}">
             <tr>
-                <td>${s.index + 1}</td>
-                <td>${g.name}</td>
-                <td>￥${g.price}</td>
+                <td>${g.id}</td>
+                <td><strong>${g.name}</strong></td>
+                <td class="price">¥ ${g.price}</td>
                 <td>${g.category}</td>
-                <td>${g.sellerId == sessionScope.loginUser.id ? '我' : g.sellerId}</td>
-                <td class="${g.status == 'SOLD' ? 'sold' : 'sale'}">${g.statusText}</td>
+                <td class="desc">${g.description}</td>
                 <td>
-                    <c:if test="${g.status == 'ON_SALE'}">
-                        <form action="${pageContext.request.contextPath}/OrderServlet" method="post" style="display:inline">
+                    <c:choose>
+                        <c:when test="${g.status == 'SOLD'}"><span class="badge badge-off">不可购买</span></c:when>
+                        <c:otherwise><span class="badge badge-on">在售</span></c:otherwise>
+                    </c:choose>
+                </td>
+                <td>
+                    <c:if test="${g.status != 'SOLD'}">
+                        <form method="post" action="${pageContext.request.contextPath}/OrderServlet" style="display:inline">
                             <input type="hidden" name="goodsId" value="${g.id}">
-                            <button class="btn" type="submit">购买</button>
+                            <button type="submit" class="btn-buy">购买</button>
                         </form>
                     </c:if>
-                    <c:if test="${g.status == 'SOLD'}">不可购买</c:if>
                 </td>
             </tr>
-        </c:forEach>
-    </table>
+            </c:forEach>
+            </tbody>
+        </table>
+        </div>
+        <c:if test="${empty list}">
+            <p class="muted-text">暂无商品，欢迎发布第一件闲置好物。</p>
+        </c:if>
+    </section>
 
-    <form class="add" action="${pageContext.request.contextPath}/GoodsServlet" method="post">
-        <strong>发布新商品：</strong><br><br>
-        名称 <input type="text" name="name" required>
-        价格 <input type="text" name="price" placeholder="如 25.00" required>
-        分类 <select name="category">
-                <option>教材</option><option>数码</option><option>生活用品</option>
-             </select>
-        描述 <input type="text" name="description">
-        <button class="btn" type="submit">发布</button>
-    </form>
+    <section class="card">
+        <h2 class="section-title">发布新商品</h2>
+        <form method="post" action="${pageContext.request.contextPath}/GoodsServlet">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="name">名称</label>
+                    <input id="name" type="text" name="name" placeholder="例如：高等数学教材">
+                </div>
+                <div class="field">
+                    <label for="price">价格（元）</label>
+                    <input id="price" type="text" name="price" placeholder="例如：25">
+                </div>
+                <div class="field">
+                    <label for="category">分类</label>
+                    <input id="category" type="text" name="category" placeholder="教材 / 数码 / 生活用品">
+                </div>
+                <div class="field">
+                    <label for="description">描述</label>
+                    <input id="description" type="text" name="description" placeholder="商品成色、说明等">
+                </div>
+                <div class="field full" style="margin-bottom:0">
+                    <button type="submit" class="btn btn-primary">发布商品</button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <div class="foot">校园二手交易平台 · JavaEE 8 + Tomcat 9</div>
 </div>
 </body>
 </html>
